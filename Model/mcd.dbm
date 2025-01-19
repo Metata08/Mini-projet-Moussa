@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+CAUTION: Do not modify this file unless you know what you are doing.
+ Unexpected results may occur if the code is changed deliberately.
+-->
+<dbmodel pgmodeler-ver="1.1.0-beta1" use-changelog="false" last-position="0,0" last-zoom="1" max-obj-count="4"
+	 default-schema="public" default-owner="postgres"
+	 layers="Default layer"
+	 active-layers="0"
+	 layer-name-colors="#000000"
+	 layer-rect-colors="#b4b4b4"
+	 show-layer-names="false" show-layer-rects="false">
+<database name="papeterie" is-template="false" allow-conns="true">
+</database>
+
+<schema name="public" layers="0" fill-color="#e1e1e1" name-color="#000000" sql-disabled="true">
+</schema>
+
+<table name="produits" layers="0" collapse-mode="2" pagination="true" attribs-page="0" ext-attribs-page="0" max-obj-count="7" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<comment> <![CDATA[la table des produits ]]> </comment>
+	<position x="740" y="80"/>
+	<column name="id" not-null="true">
+		<type name="bigserial" length="0"/>
+		<comment> <![CDATA[code produit ]]> </comment>
+	</column>
+	<column name="nom" not-null="true">
+		<type name="varchar" length="50"/>
+	</column>
+	<column name="description">
+		<type name="text" length="0"/>
+		<comment> <![CDATA[description du produit]]> </comment>
+	</column>
+	<column name="prix" not-null="true">
+		<type name="real" length="0"/>
+	</column>
+	<column name="quantite" default-value="0">
+		<type name="integer" length="0"/>
+		<comment> <![CDATA[quantite du produit restant]]> </comment>
+	</column>
+	<column name="categorie">
+		<type name="text" length="0"/>
+	</column>
+	<constraint name="ck_category" type="ck-constr" table="public.produits">
+			<expression> <![CDATA[categorie in {scolaire,bureautique,informatique, art et loisir,ecolier et etudiant,bureautique ,autres}]]> </expression>
+	</constraint>
+	<constraint name="produits_pk" type="pk-constr" table="public.produits">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="clients" layers="0" collapse-mode="2" max-obj-count="6" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="80" y="100"/>
+	<column name="id" not-null="true">
+		<type name="bigserial" length="0"/>
+	</column>
+	<column name="nom" not-null="true">
+		<type name="varchar" length="0"/>
+	</column>
+	<column name="email">
+		<type name="varchar" length="0"/>
+		<comment> <![CDATA[le e-mail du client ]]> </comment>
+	</column>
+	<column name="telephone" not-null="true">
+		<type name="numeric" length="9"/>
+		<comment> <![CDATA[numero de telephone du client ]]> </comment>
+	</column>
+	<column name="historique_des_achats">
+		<type name="text" length="0"/>
+	</column>
+	<constraint name="clients_pk" type="pk-constr" table="public.clients">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="utilisateur" layers="0" collapse-mode="2" max-obj-count="4" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<comment> <![CDATA[Utilisateur princpal]]> </comment>
+	<position x="460" y="80"/>
+	<column name="id">
+		<type name="serial" length="0"/>
+	</column>
+	<column name="nom" not-null="true">
+		<type name="varchar" length="0"/>
+	</column>
+	<column name="user_role">
+		<type name="smallint" length="0"/>
+		<comment> <![CDATA[le role de l'utisateur ]]> </comment>
+	</column>
+	<column name="mdp" not-null="true">
+		<type name="text" length="0"/>
+	</column>
+</table>
+
+<table name="ventes" layers="0" collapse-mode="2" max-obj-count="6" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="460" y="360"/>
+	<column name="id_vente" not-null="true">
+		<type name="bigserial" length="0"/>
+	</column>
+	<column name="date_vente" not-null="true">
+		<type name="date" length="0"/>
+	</column>
+	<column name="quantite" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<constraint name="ventes_pk" type="pk-constr" table="public.ventes">
+		<columns names="id_vente" ref-type="src-columns"/>
+	</constraint>
+
+	<customidxs object-type="column">
+		<object name="id_produits" index="3"/>
+	</customidxs>
+	<customidxs object-type="constraint">
+		<object name="produits_fk" index="1"/>
+	</customidxs></table>
+
+<relationship name="associer" type="rel1n" layers="0"
+	 src-col-pattern="{sc}_{st}"
+	 pk-pattern="{dt}_pk" uq-pattern="{dt}_uq"
+	 src-fk-pattern="{st}_fk"
+	 custom-color="#8e6428"
+	 src-table="public.produits"
+	 dst-table="public.ventes"
+	 src-required="false" dst-required="false"/>
+
+<relationship name="acheter" type="rel1n" layers="0"
+	 src-col-pattern="{sc}_{st}"
+	 pk-pattern="{dt}_pk" uq-pattern="{dt}_uq"
+	 src-fk-pattern="{st}_fk"
+	 custom-color="#48272f"
+	 src-table="public.clients"
+	 dst-table="public.ventes"
+	 src-required="false" dst-required="false"/>
+
+</dbmodel>
