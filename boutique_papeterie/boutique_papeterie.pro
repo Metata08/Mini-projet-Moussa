@@ -1,0 +1,34 @@
+QT       += core gui charts
+
+greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
+
+CONFIG += c++17
+
+# You can make your code fail to compile if it uses deprecated APIs.
+# In order to do so, uncomment the following line.
+#DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
+
+SOURCES += \
+    interface/gestionstockwindow.cpp \
+    interface/gestionutilisateurwindow.cpp \
+    interface/loginwindow.cpp \
+    interface/raportswindow.cpp \
+    interface/venteswindow.cpp \
+    main.cpp \
+    mainwindow.cpp \
+
+HEADERS += \
+    interface/gestionstockwindow.h \
+    interface/gestionutilisateurwindow.h \
+    interface/loginwindow.h \
+    interface/raportswindow.h \
+    interface/venteswindow.h \
+    mainwindow.h \
+
+# Default rules for deployment.
+qnx: target.path = /tmp/$${TARGET}/bin
+else: unix:!android: target.path = /opt/$${TARGET}/bin
+!isEmpty(target.path): INSTALLS += target
+
+DISTFILES += \
+    design.md
