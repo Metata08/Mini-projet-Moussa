@@ -23,6 +23,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
                 border-radius: 5px;
                 padding: 10px;
                 font-size : 18px;
+                font-weight: bold;
             }
             QPushButton:hover {
                 background-color: #003366;
@@ -40,6 +41,28 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
             }
         )";
     setStyleSheet(style);
+
+    QString style1 = R"(
+        QPushButton:hover {
+            background-color: #dcdcdc;
+            font-weight: bold;
+            color : black;
+        }
+        QPushButton:checked {
+            background-color: white;
+            color: black;
+            font-weight: bold;
+        }
+    )";
+    QString deconnStyle = R"(
+        QPushButton{background-color : red; font-weight: bold;}
+        QPushButton:checked {
+            background-color: white;
+            color: black;
+            font-weight: bold;
+        }
+    )";
+
 
 
     // ** Widget principal central **
@@ -62,6 +85,37 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     QPushButton *paramBtn = new QPushButton("Paramètres");
     QPushButton *deconnBtn = new QPushButton("Déconnexion");
 
+        // Créer un groupe de boutons pour le menu latéral
+    QButtonGroup *menuGroup = new QButtonGroup(this);
+    menuGroup->setExclusive(true); // Un seul bouton actif à la fois
+
+    // Ajouter les boutons au groupe
+    menuGroup->addButton(dashboardBtn);
+    menuGroup->addButton(btnStock);
+    menuGroup->addButton(btnVentes);
+    menuGroup->addButton(btnClients);
+    menuGroup->addButton(btnRapport);
+    menuGroup->addButton(paramBtn);
+    menuGroup->addButton(deconnBtn);
+
+    // Activer le mode "checkable" pour chaque bouton
+    dashboardBtn->setCheckable(true);
+    btnStock->setCheckable(true);
+    btnVentes->setCheckable(true);
+    btnClients->setCheckable(true);
+    btnRapport->setCheckable(true);
+    paramBtn->setCheckable(true);
+    deconnBtn->setCheckable(true);
+
+
+    dashboardBtn->setStyleSheet(style1);
+    btnStock->setStyleSheet(style1);
+    btnVentes->setStyleSheet(style1);
+    btnClients->setStyleSheet(style1);
+    btnRapport->setStyleSheet(style1);
+    paramBtn->setStyleSheet(style1);
+    deconnBtn->setStyleSheet(deconnStyle);
+
     // Ajouter les boutons au menu
     menuLayout->addWidget(dashboardBtn);
     menuLayout->addWidget(btnStock);
@@ -72,7 +126,6 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     menuLayout->addStretch();
     menuLayout->addWidget(deconnBtn);
 
-    // ** Zone principale à droite (remplacée par un QStackedWidget) **
     QStackedWidget *stackedWidget = new QStackedWidget(this);
 
     // Page 1 : Gestion des produits (page actuelle)
