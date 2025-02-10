@@ -17,6 +17,7 @@
 #include <QInputDialog>
 #include <QMessageBox>
 #include <QStackedWidget>
+#include <QButtonGroup>
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
