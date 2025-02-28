@@ -1,5 +1,5 @@
 #include <QApplication>
-#include "interface/loginWindow.h"
+#include "interface/loginwindow.h"
 
 int main(int argc, char *argv[]) {
     QApplication app(argc, argv);

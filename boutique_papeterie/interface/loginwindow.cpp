@@ -1,4 +1,4 @@
-#include "loginWindow.h"
+#include "loginwindow.h"
 #include <QVBoxLayout>
 #include <QLabel>
 #include <QMessageBox>

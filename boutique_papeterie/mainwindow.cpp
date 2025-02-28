@@ -1,6 +1,6 @@
-#include "mainWindow.h"
+#include "mainwindow.h"
 #include "interface/gestionutilisateurwindow.h"
-#include "interface/ventesWindow.h"
+#include "interface/venteswindow.h"
 //#include "interface/raportsWindow.h"
 #include <QVBoxLayout>
 #include <QWidget>
