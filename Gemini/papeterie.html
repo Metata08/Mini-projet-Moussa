@@ -1,0 +1,1296 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion Papeterie - Simulation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Application de la police Inter par défaut */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Style pour masquer/afficher les sections */
+        .section { display: none; }
+        .section.active { display: block; }
+        /* Style pour les boutons actifs dans la navigation */
+        nav button.active {
+            background-color: #4f46e5; /* indigo-600 */
+            color: white;
+        }
+        /* Style pour les modales */
+        .modal {
+            display: none; /* Caché par défaut */
+            position: fixed;
+            z-index: 50;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.6); /* Fond semi-transparent */
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.active {
+            display: flex; /* Affiché en flex pour centrer */
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 500px;
+            border-radius: 0.5rem; /* Coins arrondis */
+        }
+        .close-button {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close-button:hover,
+        .close-button:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        /* Ajustements pour petits écrans */
+        @media (max-width: 768px) {
+            nav {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            nav button {
+                margin-bottom: 0.5rem; /* Espacement entre les boutons en colonne */
+            }
+            .modal-content {
+                width: 90%;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-900">
+
+    <div id="login-section" class="flex items-center justify-center min-h-screen bg-gray-200">
+        <div class="bg-white p-8 rounded-lg shadow-md w-full max-w-sm">
+            <h2 class="text-2xl font-bold mb-6 text-center text-indigo-600">Connexion</h2>
+            <form id="login-form">
+                <div class="mb-4">
+                    <label for="username" class="block text-sm font-medium text-gray-700 mb-1">Nom d'utilisateur</label>
+                    <input type="text" id="username" name="username" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" required value="admin">
+                    <p class="text-xs text-gray-500 mt-1">Utilisez 'admin' ou 'vendeur'.</p>
+                </div>
+                <div class="mb-6">
+                    <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Mot de passe</label>
+                    <input type="password" id="password" name="password" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" required value="password">
+                     <p class="text-xs text-gray-500 mt-1">Utilisez 'password'.</p>
+                </div>
+                <button type="submit" class="w-full bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition duration-150 ease-in-out">
+                    Se connecter
+                </button>
+                <p id="login-error" class="text-red-500 text-sm mt-4 text-center"></p>
+            </form>
+        </div>
+    </div>
+
+    <div id="app-section" class="hidden">
+        <header class="bg-indigo-600 text-white p-4 shadow-md">
+            <div class="container mx-auto flex justify-between items-center">
+                <h1 class="text-xl md:text-2xl font-bold">Gestion Papeterie</h1>
+                <div>
+                    <span id="user-info" class="mr-4"></span>
+                    <button id="logout-button" class="bg-red-500 hover:bg-red-600 text-white py-1 px-3 rounded-md text-sm transition duration-150 ease-in-out">Déconnexion</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="container mx-auto p-4 md:flex">
+            <nav class="md:w-1/5 mb-4 md:mb-0 md:mr-4">
+                <button data-section="dashboard" class="nav-button w-full text-left p-3 mb-2 bg-white rounded-md shadow hover:bg-gray-50 transition duration-150 ease-in-out active">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline-block mr-2" viewBox="0 0 20 20" fill="currentColor"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" /></svg>
+                    Tableau de Bord
+                </button>
+                <button data-section="products" class="nav-button w-full text-left p-3 mb-2 bg-white rounded-md shadow hover:bg-gray-50 transition duration-150 ease-in-out">
+                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline-block mr-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 2a4 4 0 00-4 4v1H5a1 1 0 00-.993.883L4 8v10a1 1 0 001 1h10a1 1 0 001-1V8l-.007-.117A1 1 0 0015 7h-1V6a4 4 0 00-4-4zm2 5V6a2 2 0 10-4 0v1h4zm-6 3a1 1 0 011-1h8a1 1 0 011 1v6a1 1 0 01-1 1H7a1 1 0 01-1-1v-6z" clip-rule="evenodd" /></svg>
+                    Produits
+                </button>
+                <button data-section="sales" class="nav-button w-full text-left p-3 mb-2 bg-white rounded-md shadow hover:bg-gray-50 transition duration-150 ease-in-out">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline-block mr-2" viewBox="0 0 20 20" fill="currentColor"><path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" /></svg>
+                    Ventes
+                </button>
+                <button data-section="clients" class="nav-button w-full text-left p-3 mb-2 bg-white rounded-md shadow hover:bg-gray-50 transition duration-150 ease-in-out">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline-block mr-2" viewBox="0 0 20 20" fill="currentColor"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" /></svg>
+                    Clients
+                </button>
+                <button data-section="users" id="nav-users-button" class="nav-button w-full text-left p-3 mb-2 bg-white rounded-md shadow hover:bg-gray-50 transition duration-150 ease-in-out">
+                   <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline-block mr-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-6-3a2 2 0 11-4 0 2 2 0 014 0zm-2 4a5 5 0 00-4.546 2.916A5.986 5.986 0 0010 16a5.986 5.986 0 004.546-2.084A5 5 0 0012 11z" clip-rule="evenodd" /></svg>
+                    Utilisateurs
+                </button>
+                 <button data-section="reports" class="nav-button w-full text-left p-3 mb-2 bg-white rounded-md shadow hover:bg-gray-50 transition duration-150 ease-in-out">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline-block mr-2" viewBox="0 0 20 20" fill="currentColor"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" /></svg>
+                    Rapports
+                </button>
+            </nav>
+
+            <main class="md:w-4/5 bg-white p-6 rounded-lg shadow">
+                <section id="dashboard" class="section active">
+                    <h2 class="text-2xl font-semibold mb-4 text-indigo-700">Tableau de Bord</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div class="bg-blue-100 p-4 rounded-lg shadow">
+                            <h3 class="font-semibold text-blue-800">Produits en Stock</h3>
+                            <p id="dashboard-total-products" class="text-2xl font-bold text-blue-900">0</p>
+                        </div>
+                        <div class="bg-green-100 p-4 rounded-lg shadow">
+                            <h3 class="font-semibold text-green-800">Ventes Aujourd'hui</h3>
+                            <p id="dashboard-sales-today" class="text-2xl font-bold text-green-900">0</p>
+                        </div>
+                        <div class="bg-yellow-100 p-4 rounded-lg shadow">
+                            <h3 class="font-semibold text-yellow-800">Clients Enregistrés</h3>
+                            <p id="dashboard-total-clients" class="text-2xl font-bold text-yellow-900">0</p>
+                        </div>
+                         <div class="bg-red-100 p-4 rounded-lg shadow">
+                            <h3 class="font-semibold text-red-800">Produits en Stock Faible (< 5)</h3>
+                            <p id="dashboard-low-stock" class="text-2xl font-bold text-red-900">0</p>
+                        </div>
+                    </div>
+                    <div class="mt-6">
+                        <h3 class="text-xl font-semibold mb-2 text-gray-700">Accès Rapides</h3>
+                        <button onclick="showSection('products'); openModal('product-modal')" class="bg-indigo-500 hover:bg-indigo-600 text-white py-2 px-4 rounded-md mr-2 transition duration-150 ease-in-out">Ajouter Produit</button>
+                        <button onclick="showSection('sales'); openModal('sale-modal')" class="bg-green-500 hover:bg-green-600 text-white py-2 px-4 rounded-md mr-2 transition duration-150 ease-in-out">Nouvelle Vente</button>
+                        <button onclick="showSection('clients'); openModal('client-modal')" class="bg-yellow-500 hover:bg-yellow-600 text-white py-2 px-4 rounded-md transition duration-150 ease-in-out">Ajouter Client</button>
+                    </div>
+                </section>
+
+                <section id="products" class="section">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-2xl font-semibold text-indigo-700">Gestion des Produits</h2>
+                        <button onclick="openModal('product-modal')" class="bg-indigo-500 hover:bg-indigo-600 text-white py-2 px-4 rounded-md transition duration-150 ease-in-out">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline-block mr-1" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" /></svg>
+                            Ajouter Produit
+                        </button>
+                    </div>
+                    <input type="text" id="product-search" placeholder="Rechercher un produit..." class="w-full p-2 mb-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full bg-white border border-gray-200 rounded-lg shadow">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nom</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Catégorie</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Prix (€)</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Stock</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="product-table-body" class="divide-y divide-gray-200">
+                                </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section id="sales" class="section">
+                     <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-2xl font-semibold text-indigo-700">Gestion des Ventes</h2>
+                        <button onclick="openModal('sale-modal')" class="bg-green-500 hover:bg-green-600 text-white py-2 px-4 rounded-md transition duration-150 ease-in-out">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline-block mr-1" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" /></svg>
+                            Nouvelle Vente
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full bg-white border border-gray-200 rounded-lg shadow">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID Vente</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Produit</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantité</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Prix Total (€)</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Client</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sales-table-body" class="divide-y divide-gray-200">
+                                </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section id="clients" class="section">
+                     <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-2xl font-semibold text-indigo-700">Gestion des Clients</h2>
+                        <button onclick="openModal('client-modal')" class="bg-yellow-500 hover:bg-yellow-600 text-white py-2 px-4 rounded-md transition duration-150 ease-in-out">
+                           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline-block mr-1" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" /></svg>
+                            Ajouter Client
+                        </button>
+                    </div>
+                     <input type="text" id="client-search" placeholder="Rechercher un client..." class="w-full p-2 mb-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full bg-white border border-gray-200 rounded-lg shadow">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nom</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Prénom</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Téléphone</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="client-table-body" class="divide-y divide-gray-200">
+                                </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section id="users" class="section">
+                     <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-2xl font-semibold text-indigo-700">Gestion des Utilisateurs</h2>
+                        <button onclick="openModal('user-modal')" class="bg-purple-500 hover:bg-purple-600 text-white py-2 px-4 rounded-md transition duration-150 ease-in-out">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline-block mr-1" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" /></svg>
+                            Ajouter Utilisateur
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full bg-white border border-gray-200 rounded-lg shadow">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nom d'utilisateur</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rôle</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="user-table-body" class="divide-y divide-gray-200">
+                                </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section id="reports" class="section">
+                    <h2 class="text-2xl font-semibold mb-4 text-indigo-700">Rapports</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-white p-4 rounded-lg shadow border border-gray-200">
+                            <h3 class="text-lg font-semibold mb-2 text-gray-700">Ventes par Catégorie</h3>
+                            <ul id="report-sales-by-category">
+                                </ul>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg shadow border border-gray-200">
+                            <h3 class="text-lg font-semibold mb-2 text-gray-700">Produits les Plus Vendus</h3>
+                            <ul id="report-top-products">
+                                </ul>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg shadow border border-gray-200 col-span-1 md:col-span-2">
+                            <h3 class="text-lg font-semibold mb-2 text-gray-700">État du Stock</h3>
+                            <ul id="report-stock-status">
+                                </ul>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal('product-modal')">&times;</span>
+            <h3 id="product-modal-title" class="text-xl font-semibold mb-4">Ajouter un Produit</h3>
+            <form id="product-form">
+                <input type="hidden" id="product-id">
+                <div class="mb-4">
+                    <label for="product-name" class="block text-sm font-medium text-gray-700 mb-1">Nom</label>
+                    <input type="text" id="product-name" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="mb-4">
+                    <label for="product-category" class="block text-sm font-medium text-gray-700 mb-1">Catégorie</label>
+                    <select id="product-category" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="Informatique">Informatique</option>
+                        <option value="Scolaire">Scolaire</option>
+                        <option value="Papeterie">Papeterie</option>
+                        <option value="Autre">Autre</option>
+                    </select>
+                </div>
+                 <div class="mb-4">
+                    <label for="product-description" class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                    <textarea id="product-description" rows="2" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label for="product-price" class="block text-sm font-medium text-gray-700 mb-1">Prix (€)</label>
+                        <input type="number" id="product-price" step="0.01" min="0" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label for="product-stock" class="block text-sm font-medium text-gray-700 mb-1">Quantité en Stock</label>
+                        <input type="number" id="product-stock" min="0" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+                <div class="flex justify-end">
+                    <button type="button" onclick="closeModal('product-modal')" class="bg-gray-300 hover:bg-gray-400 text-gray-800 py-2 px-4 rounded-md mr-2 transition duration-150 ease-in-out">Annuler</button>
+                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-4 rounded-md transition duration-150 ease-in-out">Sauvegarder</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+     <div id="sale-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal('sale-modal')">&times;</span>
+            <h3 class="text-xl font-semibold mb-4">Nouvelle Vente</h3>
+            <form id="sale-form">
+                <div class="mb-4">
+                    <label for="sale-product" class="block text-sm font-medium text-gray-700 mb-1">Produit</label>
+                    <select id="sale-product" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </select>
+                </div>
+                <div class="mb-4">
+                    <label for="sale-quantity" class="block text-sm font-medium text-gray-700 mb-1">Quantité</label>
+                    <input type="number" id="sale-quantity" min="1" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                     <p id="sale-stock-info" class="text-xs text-gray-500 mt-1"></p>
+                </div>
+                 <div class="mb-4">
+                    <label for="sale-client" class="block text-sm font-medium text-gray-700 mb-1">Client (Optionnel)</label>
+                    <select id="sale-client" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                         <option value="">-- Aucun --</option>
+                        </select>
+                </div>
+                <p id="sale-total-price" class="text-lg font-semibold mb-4">Prix Total: 0.00 €</p>
+                 <p id="sale-error" class="text-red-500 text-sm mb-4"></p>
+                <div class="flex justify-end">
+                    <button type="button" onclick="closeModal('sale-modal')" class="bg-gray-300 hover:bg-gray-400 text-gray-800 py-2 px-4 rounded-md mr-2 transition duration-150 ease-in-out">Annuler</button>
+                    <button type="submit" class="bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-md transition duration-150 ease-in-out">Enregistrer Vente</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="client-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal('client-modal')">&times;</span>
+            <h3 id="client-modal-title" class="text-xl font-semibold mb-4">Ajouter un Client</h3>
+            <form id="client-form">
+                <input type="hidden" id="client-id">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label for="client-lastname" class="block text-sm font-medium text-gray-700 mb-1">Nom</label>
+                        <input type="text" id="client-lastname" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label for="client-firstname" class="block text-sm font-medium text-gray-700 mb-1">Prénom</label>
+                        <input type="text" id="client-firstname" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+                 <div class="mb-4">
+                    <label for="client-email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <input type="email" id="client-email" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                 <div class="mb-4">
+                    <label for="client-phone" class="block text-sm font-medium text-gray-700 mb-1">Téléphone</label>
+                    <input type="tel" id="client-phone" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="flex justify-end">
+                    <button type="button" onclick="closeModal('client-modal')" class="bg-gray-300 hover:bg-gray-400 text-gray-800 py-2 px-4 rounded-md mr-2 transition duration-150 ease-in-out">Annuler</button>
+                    <button type="submit" class="bg-yellow-500 hover:bg-yellow-600 text-white py-2 px-4 rounded-md transition duration-150 ease-in-out">Sauvegarder</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+     <div id="user-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal('user-modal')">&times;</span>
+            <h3 id="user-modal-title" class="text-xl font-semibold mb-4">Ajouter un Utilisateur</h3>
+            <form id="user-form">
+                <input type="hidden" id="user-id">
+                <div class="mb-4">
+                    <label for="user-username" class="block text-sm font-medium text-gray-700 mb-1">Nom d'utilisateur</label>
+                    <input type="text" id="user-username" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                 <div class="mb-4">
+                    <label for="user-password" class="block text-sm font-medium text-gray-700 mb-1">Mot de passe</label>
+                    <input type="password" id="user-password" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                     <p id="user-password-hint" class="text-xs text-gray-500 mt-1">Requis pour un nouvel utilisateur.</p>
+                </div>
+                 <div class="mb-4">
+                    <label for="user-role" class="block text-sm font-medium text-gray-700 mb-1">Rôle</label>
+                    <select id="user-role" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="vendeur">Vendeur</option>
+                        <option value="admin">Administrateur</option>
+                    </select>
+                </div>
+                <div class="flex justify-end">
+                    <button type="button" onclick="closeModal('user-modal')" class="bg-gray-300 hover:bg-gray-400 text-gray-800 py-2 px-4 rounded-md mr-2 transition duration-150 ease-in-out">Annuler</button>
+                    <button type="submit" class="bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded-md transition duration-150 ease-in-out">Sauvegarder</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="delete-confirm-modal" class="modal">
+        <div class="modal-content">
+             <span class="close-button" onclick="closeModal('delete-confirm-modal')">&times;</span>
+             <h3 class="text-xl font-semibold mb-4 text-red-600">Confirmer la Suppression</h3>
+             <p id="delete-confirm-message" class="mb-6">Êtes-vous sûr de vouloir supprimer cet élément ? Cette action est irréversible.</p>
+             <div class="flex justify-end">
+                <button type="button" onclick="closeModal('delete-confirm-modal')" class="bg-gray-300 hover:bg-gray-400 text-gray-800 py-2 px-4 rounded-md mr-2 transition duration-150 ease-in-out">Annuler</button>
+                <button id="confirm-delete-button" class="bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-md transition duration-150 ease-in-out">Supprimer</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // --- Simulation de Base de Données (utilisation de localStorage pour persistance simple) ---
+        let db = {
+            products: JSON.parse(localStorage.getItem('db_products')) || [
+                { id: 1, name: "Ordinateur Portable Pro", category: "Informatique", description: "Core i7, 16Go RAM, 512Go SSD", price: 1200.00, stock: 15 },
+                { id: 2, name: "Smartphone X", category: "Informatique", description: "Ecran 6.5\", 128Go", price: 850.50, stock: 25 },
+                { id: 3, name: "Cahier Grand Format", category: "Scolaire", description: "96 pages, quadrillé", price: 2.50, stock: 150 },
+                { id: 4, name: "Stylo Bille Bleu", category: "Papeterie", description: "Pointe moyenne", price: 0.80, stock: 300 },
+                { id: 5, name: "Clé USB 64Go", category: "Informatique", description: "USB 3.1", price: 15.99, stock: 4 }, // Stock faible
+                { id: 6, name: "Ramette Papier A4", category: "Papeterie", description: "80g/m², 500 feuilles", price: 5.20, stock: 80 }
+            ],
+            clients: JSON.parse(localStorage.getItem('db_clients')) || [
+                { id: 1, lastname: "Dupont", firstname: "Jean", email: "jean.dupont@email.com", phone: "0123456789" },
+                { id: 2, lastname: "Martin", firstname: "Alice", email: "alice.m@email.com", phone: "0987654321" }
+            ],
+            sales: JSON.parse(localStorage.getItem('db_sales')) || [
+                { id: 1, date: "2025-04-27", productId: 3, quantity: 5, price: 2.50, clientId: 1 },
+                { id: 2, date: "2025-04-28", productId: 4, quantity: 10, price: 0.80, clientId: null },
+                { id: 3, date: "2025-04-28", productId: 1, quantity: 1, price: 1200.00, clientId: 2 }
+            ],
+            users: JSON.parse(localStorage.getItem('db_users')) || [
+                 { id: 1, username: "admin", password: "password", role: "admin" },
+                 { id: 2, username: "vendeur", password: "password", role: "vendeur" }
+            ]
+        };
+
+        let currentUser = null; // Utilisateur connecté
+        let deleteConfirmCallback = null; // Pour stocker la fonction à appeler lors de la confirmation de suppression
+
+        // --- Fonctions Utilitaires ---
+        const getNextId = (array) => array.length > 0 ? Math.max(...array.map(item => item.id)) + 1 : 1;
+        const findProductById = (id) => db.products.find(p => p.id === parseInt(id));
+        const findClientById = (id) => db.clients.find(c => c.id === parseInt(id));
+        const findUserById = (id) => db.users.find(u => u.id === parseInt(id));
+        const formatDate = (dateString) => {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('fr-FR'); // Format JJ/MM/AAAA
+        }
+
+        // Sauvegarde la DB dans localStorage
+        const saveDb = () => {
+            localStorage.setItem('db_products', JSON.stringify(db.products));
+            localStorage.setItem('db_clients', JSON.stringify(db.clients));
+            localStorage.setItem('db_sales', JSON.stringify(db.sales));
+            localStorage.setItem('db_users', JSON.stringify(db.users));
+        }
+
+        // --- Authentification ---
+        const loginForm = document.getElementById('login-form');
+        const loginSection = document.getElementById('login-section');
+        const appSection = document.getElementById('app-section');
+        const loginError = document.getElementById('login-error');
+        const userInfo = document.getElementById('user-info');
+        const logoutButton = document.getElementById('logout-button');
+        const navUsersButton = document.getElementById('nav-users-button');
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = loginForm.username.value;
+            const password = loginForm.password.value;
+            const user = db.users.find(u => u.username === username && u.password === password);
+
+            if (user) {
+                currentUser = user;
+                loginSection.style.display = 'none';
+                appSection.style.display = 'block';
+                userInfo.textContent = `Connecté: ${currentUser.username} (${currentUser.role})`;
+                loginError.textContent = '';
+                setupUIBasedOnRole();
+                showSection('dashboard'); // Afficher le tableau de bord après connexion
+                updateDashboard(); // Mettre à jour les chiffres du tableau de bord
+                renderAllTables(); // Afficher les données initiales
+            } else {
+                loginError.textContent = 'Nom d\'utilisateur ou mot de passe incorrect.';
+                currentUser = null;
+            }
+        });
+
+        logoutButton.addEventListener('click', () => {
+            currentUser = null;
+            loginSection.style.display = 'flex';
+            appSection.style.display = 'none';
+            loginForm.reset();
+            // Optionnel: vider localStorage si on ne veut pas persister entre sessions déconnectées
+            // localStorage.clear();
+        });
+
+        // Adapte l'UI selon le rôle (ex: cacher gestion utilisateurs pour 'vendeur')
+        function setupUIBasedOnRole() {
+            if (currentUser && currentUser.role === 'admin') {
+                navUsersButton.style.display = 'block'; // Afficher le bouton Utilisateurs
+                // Permettre modif/suppression utilisateurs
+                document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'inline-block');
+            } else {
+                navUsersButton.style.display = 'none'; // Cacher le bouton Utilisateurs
+                showSection('dashboard'); // Rediriger vers dashboard si pas admin et essaie d'accéder à users
+                 // Cacher modif/suppression utilisateurs
+                document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
+            }
+            // Re-rendre la table utilisateur pour appliquer les changements de visibilité des boutons
+             if (document.getElementById('users').classList.contains('active')) {
+                renderUserTable();
+            }
+        }
+
+
+        // --- Navigation entre Sections ---
+        const sections = document.querySelectorAll('.section');
+        const navButtons = document.querySelectorAll('.nav-button');
+
+        function showSection(sectionId) {
+            // Vérification des permissions
+            if (sectionId === 'users' && (!currentUser || currentUser.role !== 'admin')) {
+                console.warn("Accès refusé à la section Utilisateurs.");
+                showSection('dashboard'); // Rediriger si accès non autorisé
+                return;
+            }
+
+            sections.forEach(section => {
+                section.classList.remove('active');
+            });
+            navButtons.forEach(button => {
+                button.classList.remove('active', 'bg-indigo-600', 'text-white'); // Retirer style actif
+                 if (button.dataset.section === sectionId) {
+                    button.classList.add('active', 'bg-indigo-600', 'text-white'); // Appliquer style actif
+                }
+            });
+            const activeSection = document.getElementById(sectionId);
+            if (activeSection) {
+                activeSection.classList.add('active');
+                 // Mettre à jour les données spécifiques à la section si nécessaire
+                if (sectionId === 'products') renderProductTable();
+                if (sectionId === 'sales') renderSalesTable();
+                if (sectionId === 'clients') renderClientTable();
+                if (sectionId === 'users') renderUserTable();
+                if (sectionId === 'reports') generateReports();
+                if (sectionId === 'dashboard') updateDashboard();
+            } else {
+                console.error(`Section with id "${sectionId}" not found.`);
+                showSection('dashboard'); // Fallback
+            }
+        }
+
+        navButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                showSection(button.dataset.section);
+            });
+        });
+
+        // --- Gestion des Modales ---
+        function openModal(modalId, data = null) {
+            const modal = document.getElementById(modalId);
+            if (!modal) return;
+
+             // Reset form & title
+            const form = modal.querySelector('form');
+            const title = modal.querySelector('h3'); // ex: #product-modal-title
+            if (form) form.reset();
+
+            if (modalId === 'product-modal') {
+                document.getElementById('product-id').value = '';
+                title.textContent = 'Ajouter un Produit';
+                 // Reset specific fields if needed
+                document.getElementById('product-description').value = '';
+                if (data) { // Mode édition
+                    title.textContent = 'Modifier le Produit';
+                    document.getElementById('product-id').value = data.id;
+                    document.getElementById('product-name').value = data.name;
+                    document.getElementById('product-category').value = data.category;
+                    document.getElementById('product-description').value = data.description || '';
+                    document.getElementById('product-price').value = data.price;
+                    document.getElementById('product-stock').value = data.stock;
+                }
+            } else if (modalId === 'sale-modal') {
+                populateProductOptions(); // Mettre à jour la liste des produits
+                populateClientOptions(); // Mettre à jour la liste des clients
+                updateSaleTotalPrice(); // Reset total price
+                document.getElementById('sale-stock-info').textContent = ''; // Reset stock info
+                document.getElementById('sale-error').textContent = ''; // Reset error message
+                // Add event listener for product selection change
+                document.getElementById('sale-product').addEventListener('change', updateSaleStockInfo);
+                document.getElementById('sale-quantity').addEventListener('input', updateSaleTotalPrice);
+                document.getElementById('sale-product').addEventListener('change', updateSaleTotalPrice);
+            } else if (modalId === 'client-modal') {
+                 document.getElementById('client-id').value = '';
+                 title.textContent = 'Ajouter un Client';
+                 if (data) { // Mode édition
+                    title.textContent = 'Modifier le Client';
+                    document.getElementById('client-id').value = data.id;
+                    document.getElementById('client-lastname').value = data.lastname;
+                    document.getElementById('client-firstname').value = data.firstname;
+                    document.getElementById('client-email').value = data.email || '';
+                    document.getElementById('client-phone').value = data.phone || '';
+                 }
+            } else if (modalId === 'user-modal') {
+                 document.getElementById('user-id').value = '';
+                 title.textContent = 'Ajouter un Utilisateur';
+                 document.getElementById('user-password').required = true; // Mot de passe requis par défaut
+                 document.getElementById('user-password-hint').style.display = 'block';
+                 if (data) { // Mode édition
+                    title.textContent = 'Modifier l\'Utilisateur';
+                    document.getElementById('user-id').value = data.id;
+                    document.getElementById('user-username').value = data.username;
+                    document.getElementById('user-role').value = data.role;
+                    document.getElementById('user-password').required = false; // Non requis pour modification
+                    document.getElementById('user-password').value = ''; // Vider le champ mdp
+                    document.getElementById('user-password-hint').style.display = 'none';
+                 }
+            } else if (modalId === 'delete-confirm-modal') {
+                 const messageElement = document.getElementById('delete-confirm-message');
+                 const confirmButton = document.getElementById('confirm-delete-button');
+                 messageElement.textContent = `Êtes-vous sûr de vouloir supprimer "${data.name || data.username || `ID ${data.id}`}" ? Cette action est irréversible.`;
+                 // Assigner la fonction de suppression au bouton confirmer
+                 deleteConfirmCallback = data.deleteFunction; // Stocke la fonction à appeler
+            }
+
+            modal.classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+             if (!modal) return;
+
+             // Clean up specific listeners if needed (e.g., sale modal)
+             if (modalId === 'sale-modal') {
+                document.getElementById('sale-product').removeEventListener('change', updateSaleStockInfo);
+                document.getElementById('sale-quantity').removeEventListener('input', updateSaleTotalPrice);
+                document.getElementById('sale-product').removeEventListener('change', updateSaleTotalPrice);
+             }
+             if (modalId === 'delete-confirm-modal') {
+                 deleteConfirmCallback = null; // Nettoyer le callback
+             }
+
+            modal.classList.remove('active');
+        }
+
+        // Fermer la modale si on clique en dehors du contenu
+        window.onclick = function(event) {
+            document.querySelectorAll('.modal.active').forEach(modal => {
+                 if (event.target == modal) {
+                    closeModal(modal.id);
+                }
+            })
+        }
+
+        // --- CRUD Opérations ---
+
+        // PRODUITS
+        const productTableBody = document.getElementById('product-table-body');
+        const productForm = document.getElementById('product-form');
+        const productSearch = document.getElementById('product-search');
+
+        function renderProductTable(searchTerm = '') {
+            productTableBody.innerHTML = ''; // Vider la table
+            const filteredProducts = db.products.filter(p =>
+                p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                p.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                (p.description && p.description.toLowerCase().includes(searchTerm.toLowerCase()))
+            );
+
+            if (filteredProducts.length === 0) {
+                 productTableBody.innerHTML = `<tr><td colspan="5" class="text-center py-4 px-6 text-gray-500">Aucun produit trouvé.</td></tr>`;
+                 return;
+            }
+
+            filteredProducts.forEach(product => {
+                const row = document.createElement('tr');
+                row.className = product.stock < 5 ? 'bg-red-50' : (product.stock < 10 ? 'bg-yellow-50' : ''); // Highlight low stock
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium text-gray-900">${product.name}</div>
+                        <div class="text-xs text-gray-500">${product.description || ''}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${product.category}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${product.price.toFixed(2)} €</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium ${product.stock < 5 ? 'text-red-600' : (product.stock < 10 ? 'text-yellow-600' : 'text-gray-900')}">${product.stock}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="editProduct(${product.id})" class="text-indigo-600 hover:text-indigo-900 mr-2">Modifier</button>
+                        <button onclick="confirmDeleteProduct(${product.id})" class="text-red-600 hover:text-red-900 ${currentUser.role !== 'admin' ? 'hidden' : ''}">Supprimer</button>
+                    </td>
+                `;
+                productTableBody.appendChild(row);
+            });
+             // Cacher/afficher bouton supprimer selon rôle après rendu
+             if (currentUser.role !== 'admin') {
+                 productTableBody.querySelectorAll('button.text-red-600').forEach(btn => btn.style.display = 'none');
+             }
+        }
+
+        productSearch.addEventListener('input', (e) => renderProductTable(e.target.value));
+
+        productForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('product-id').value;
+            const productData = {
+                name: document.getElementById('product-name').value,
+                category: document.getElementById('product-category').value,
+                description: document.getElementById('product-description').value,
+                price: parseFloat(document.getElementById('product-price').value),
+                stock: parseInt(document.getElementById('product-stock').value)
+            };
+
+            if (id) { // Modification
+                const index = db.products.findIndex(p => p.id === parseInt(id));
+                if (index !== -1) {
+                    db.products[index] = { ...db.products[index], ...productData };
+                }
+            } else { // Ajout
+                productData.id = getNextId(db.products);
+                db.products.push(productData);
+            }
+            saveDb();
+            renderProductTable();
+            updateDashboard(); // Mettre à jour le tableau de bord
+            closeModal('product-modal');
+        });
+
+        function editProduct(id) {
+            const product = findProductById(id);
+            if (product) {
+                openModal('product-modal', product);
+            }
+        }
+
+         function confirmDeleteProduct(id) {
+            const product = findProductById(id);
+            if (product) {
+                 openModal('delete-confirm-modal', {
+                     id: product.id,
+                     name: product.name,
+                     deleteFunction: () => deleteProduct(id) // Passer la fonction de suppression
+                 });
+            }
+        }
+
+        function deleteProduct(id) {
+            // Vérifier si le produit est utilisé dans une vente
+             const isUsedInSale = db.sales.some(sale => sale.productId === id);
+             if (isUsedInSale) {
+                 alert("Impossible de supprimer ce produit car il est associé à une ou plusieurs ventes. Supprimez d'abord les ventes associées.");
+                 closeModal('delete-confirm-modal');
+                 return; // Arrêter la suppression
+             }
+
+            db.products = db.products.filter(p => p.id !== id);
+            saveDb();
+            renderProductTable();
+            updateDashboard();
+            closeModal('delete-confirm-modal'); // Fermer la modale de confirmation
+        }
+
+        // VENTES
+        const salesTableBody = document.getElementById('sales-table-body');
+        const saleForm = document.getElementById('sale-form');
+        const saleProductSelect = document.getElementById('sale-product');
+        const saleClientSelect = document.getElementById('sale-client');
+        const saleQuantityInput = document.getElementById('sale-quantity');
+        const saleTotalPriceDisplay = document.getElementById('sale-total-price');
+        const saleStockInfo = document.getElementById('sale-stock-info');
+        const saleError = document.getElementById('sale-error');
+
+        function populateProductOptions() {
+            saleProductSelect.innerHTML = '<option value="" disabled selected>-- Choisir un produit --</option>';
+            db.products.forEach(p => {
+                 // Ne proposer que les produits en stock
+                if (p.stock > 0) {
+                    const option = document.createElement('option');
+                    option.value = p.id;
+                    option.textContent = `${p.name} (${p.price.toFixed(2)} €) - Stock: ${p.stock}`;
+                    option.dataset.price = p.price; // Stocker le prix dans un attribut data
+                    option.dataset.stock = p.stock; // Stocker le stock
+                    saleProductSelect.appendChild(option);
+                }
+            });
+        }
+         function populateClientOptions() {
+            saleClientSelect.innerHTML = '<option value="">-- Aucun --</option>'; // Option par défaut
+            db.clients.forEach(c => {
+                const option = document.createElement('option');
+                option.value = c.id;
+                option.textContent = `${c.firstname} ${c.lastname}`;
+                saleClientSelect.appendChild(option);
+            });
+        }
+
+        function updateSaleTotalPrice() {
+            const selectedOption = saleProductSelect.options[saleProductSelect.selectedIndex];
+            const price = parseFloat(selectedOption.dataset.price) || 0;
+            const quantity = parseInt(saleQuantityInput.value) || 0;
+            const totalPrice = price * quantity;
+            saleTotalPriceDisplay.textContent = `Prix Total: ${totalPrice.toFixed(2)} €`;
+        }
+
+         function updateSaleStockInfo() {
+            const selectedOption = saleProductSelect.options[saleProductSelect.selectedIndex];
+            const stock = selectedOption.dataset.stock;
+             if (stock !== undefined) {
+                 saleStockInfo.textContent = `Stock disponible : ${stock}`;
+                 saleQuantityInput.max = stock; // Limiter la quantité au stock disponible
+                 // Réinitialiser la quantité si elle dépasse le nouveau stock max
+                 if (parseInt(saleQuantityInput.value) > parseInt(stock)) {
+                     saleQuantityInput.value = stock;
+                 }
+             } else {
+                 saleStockInfo.textContent = '';
+                 saleQuantityInput.max = null; // Retirer la limite
+             }
+             updateSaleTotalPrice(); // Mettre à jour le prix total aussi
+             saleError.textContent = ''; // Clear previous errors
+        }
+
+
+        function renderSalesTable() {
+            salesTableBody.innerHTML = '';
+             if (db.sales.length === 0) {
+                 salesTableBody.innerHTML = `<tr><td colspan="6" class="text-center py-4 px-6 text-gray-500">Aucune vente enregistrée.</td></tr>`;
+                 return;
+            }
+            // Trier les ventes par date (plus récentes en premier)
+            const sortedSales = [...db.sales].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            sortedSales.forEach(sale => {
+                const product = findProductById(sale.productId);
+                const client = sale.clientId ? findClientById(sale.clientId) : null;
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${sale.id}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${formatDate(sale.date)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${product ? product.name : 'Produit Supprimé'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${sale.quantity}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${(sale.quantity * sale.price).toFixed(2)} €</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${client ? `${client.firstname} ${client.lastname}` : 'Aucun'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium ${currentUser.role !== 'admin' ? 'hidden' : ''}">
+                         <button onclick="confirmDeleteSale(${sale.id})" class="text-red-600 hover:text-red-900">Supprimer</button>
+                     </td>
+                `;
+                salesTableBody.appendChild(row);
+            });
+             // Cacher/afficher bouton supprimer selon rôle après rendu
+             if (currentUser.role !== 'admin') {
+                 salesTableBody.querySelectorAll('button.text-red-600').forEach(btn => btn.style.display = 'none');
+             }
+        }
+
+        saleForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            saleError.textContent = ''; // Clear previous errors
+
+            const productId = parseInt(saleProductSelect.value);
+            const quantity = parseInt(saleQuantityInput.value);
+            const clientId = saleClientSelect.value ? parseInt(saleClientSelect.value) : null;
+            const product = findProductById(productId);
+
+            if (!product) {
+                 saleError.textContent = 'Produit non valide.';
+                 return;
+            }
+            if (isNaN(quantity) || quantity <= 0) {
+                 saleError.textContent = 'Quantité non valide.';
+                 return;
+            }
+
+            if (product.stock < quantity) {
+                saleError.textContent = `Stock insuffisant. Disponible : ${product.stock}.`;
+                return;
+            }
+
+            // Enregistrer la vente
+            const newSale = {
+                id: getNextId(db.sales),
+                date: new Date().toISOString().split('T')[0], // Date actuelle YYYY-MM-DD
+                productId: productId,
+                quantity: quantity,
+                price: product.price, // Prix au moment de la vente
+                clientId: clientId
+            };
+            db.sales.push(newSale);
+
+            // Mettre à jour le stock du produit
+            product.stock -= quantity;
+
+            saveDb();
+            renderSalesTable();
+            renderProductTable(); // Mettre à jour la table des produits (stock)
+            updateDashboard(); // Mettre à jour le tableau de bord
+            closeModal('sale-modal');
+        });
+
+         function confirmDeleteSale(id) {
+            const sale = db.sales.find(s => s.id === id);
+            if (sale) {
+                 openModal('delete-confirm-modal', {
+                     id: sale.id,
+                     name: `Vente #${sale.id} du ${formatDate(sale.date)}`, // Nom pour la confirmation
+                     deleteFunction: () => deleteSale(id) // Passer la fonction de suppression
+                 });
+            }
+        }
+
+        function deleteSale(id) {
+            const saleIndex = db.sales.findIndex(s => s.id === id);
+            if (saleIndex !== -1) {
+                const sale = db.sales[saleIndex];
+                const product = findProductById(sale.productId);
+
+                // Important: Remettre le stock si on supprime une vente
+                if (product) {
+                    product.stock += sale.quantity;
+                } else {
+                    console.warn(`Produit ID ${sale.productId} non trouvé lors de l'annulation de la vente ID ${id}. Le stock n'a pas été restauré.`);
+                }
+
+                db.sales.splice(saleIndex, 1); // Supprimer la vente
+                saveDb();
+                renderSalesTable();
+                renderProductTable(); // Mettre à jour le stock dans la table produit
+                updateDashboard();
+            }
+             closeModal('delete-confirm-modal');
+        }
+
+
+        // CLIENTS
+        const clientTableBody = document.getElementById('client-table-body');
+        const clientForm = document.getElementById('client-form');
+        const clientSearch = document.getElementById('client-search');
+
+        function renderClientTable(searchTerm = '') {
+            clientTableBody.innerHTML = '';
+            const filteredClients = db.clients.filter(c =>
+                c.lastname.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                c.firstname.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                (c.email && c.email.toLowerCase().includes(searchTerm.toLowerCase())) ||
+                (c.phone && c.phone.includes(searchTerm))
+            );
+
+             if (filteredClients.length === 0) {
+                 clientTableBody.innerHTML = `<tr><td colspan="5" class="text-center py-4 px-6 text-gray-500">Aucun client trouvé.</td></tr>`;
+                 return;
+            }
+
+            filteredClients.forEach(client => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${client.lastname}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${client.firstname}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${client.email || 'N/A'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${client.phone || 'N/A'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="editClient(${client.id})" class="text-indigo-600 hover:text-indigo-900 mr-2">Modifier</button>
+                        <button onclick="confirmDeleteClient(${client.id})" class="text-red-600 hover:text-red-900 ${currentUser.role !== 'admin' ? 'hidden' : ''}">Supprimer</button>
+                    </td>
+                `;
+                clientTableBody.appendChild(row);
+            });
+              // Cacher/afficher bouton supprimer selon rôle après rendu
+             if (currentUser.role !== 'admin') {
+                 clientTableBody.querySelectorAll('button.text-red-600').forEach(btn => btn.style.display = 'none');
+             }
+        }
+
+         clientSearch.addEventListener('input', (e) => renderClientTable(e.target.value));
+
+        clientForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('client-id').value;
+            const clientData = {
+                lastname: document.getElementById('client-lastname').value,
+                firstname: document.getElementById('client-firstname').value,
+                email: document.getElementById('client-email').value,
+                phone: document.getElementById('client-phone').value
+            };
+
+            if (id) { // Modification
+                const index = db.clients.findIndex(c => c.id === parseInt(id));
+                if (index !== -1) {
+                    db.clients[index] = { ...db.clients[index], ...clientData };
+                }
+            } else { // Ajout
+                clientData.id = getNextId(db.clients);
+                db.clients.push(clientData);
+            }
+            saveDb();
+            renderClientTable();
+            updateDashboard();
+            closeModal('client-modal');
+        });
+
+        function editClient(id) {
+            const client = findClientById(id);
+            if (client) {
+                openModal('client-modal', client);
+            }
+        }
+
+         function confirmDeleteClient(id) {
+            const client = findClientById(id);
+            if (client) {
+                 openModal('delete-confirm-modal', {
+                     id: client.id,
+                     name: `${client.firstname} ${client.lastname}`,
+                     deleteFunction: () => deleteClient(id)
+                 });
+            }
+        }
+
+        function deleteClient(id) {
+            // Vérifier si le client est lié à des ventes
+            const isUsedInSale = db.sales.some(sale => sale.clientId === id);
+             if (isUsedInSale) {
+                 // Option 1: Empêcher la suppression
+                 // alert("Impossible de supprimer ce client car il est associé à des ventes. Modifiez d'abord les ventes concernées.");
+
+                 // Option 2: Anonymiser les ventes liées (mettre clientId à null)
+                 db.sales.forEach(sale => {
+                     if (sale.clientId === id) {
+                         sale.clientId = null;
+                     }
+                 });
+                 // Continuer la suppression après anonymisation
+                 console.log(`Client ID ${id} anonymisé dans les ventes associées.`);
+
+             }
+
+            db.clients = db.clients.filter(c => c.id !== id);
+            saveDb();
+            renderClientTable();
+            renderSalesTable(); // Mettre à jour la table des ventes (colonne client)
+            updateDashboard();
+             closeModal('delete-confirm-modal');
+        }
+
+        // UTILISATEURS (Admin seulement)
+        const userTableBody = document.getElementById('user-table-body');
+        const userForm = document.getElementById('user-form');
+
+        function renderUserTable() {
+            // Assurer que seul l'admin voit cette table
+            if (!currentUser || currentUser.role !== 'admin') {
+                userTableBody.innerHTML = `<tr><td colspan="3" class="text-center py-4 px-6 text-gray-500">Accès réservé aux administrateurs.</td></tr>`;
+                return;
+            }
+
+            userTableBody.innerHTML = '';
+             if (db.users.length === 0) {
+                 userTableBody.innerHTML = `<tr><td colspan="3" class="text-center py-4 px-6 text-gray-500">Aucun utilisateur trouvé.</td></tr>`;
+                 return;
+            }
+
+            db.users.forEach(user => {
+                const row = document.createElement('tr');
+                // Empêcher la suppression/modification de l'admin actuellement connecté
+                const isCurrentUserAdmin = user.id === currentUser.id && currentUser.role === 'admin';
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${user.username} ${isCurrentUserAdmin ? '<span class="text-xs text-indigo-600">(Vous)</span>' : ''}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${user.role}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="editUser(${user.id})" class="text-indigo-600 hover:text-indigo-900 mr-2 ${isCurrentUserAdmin ? 'hidden' : ''}">Modifier</button>
+                        <button onclick="confirmDeleteUser(${user.id})" class="text-red-600 hover:text-red-900 ${isCurrentUserAdmin ? 'hidden' : ''}">Supprimer</button>
+                    </td>
+                `;
+                userTableBody.appendChild(row);
+            });
+        }
+
+        userForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+             if (!currentUser || currentUser.role !== 'admin') return; // Sécurité
+
+            const id = document.getElementById('user-id').value;
+            const username = document.getElementById('user-username').value;
+            const password = document.getElementById('user-password').value;
+            const role = document.getElementById('user-role').value;
+
+            // Vérifier si username existe déjà (sauf si c'est une modification du même user)
+            const existingUser = db.users.find(u => u.username === username && u.id !== parseInt(id));
+            if (existingUser) {
+                alert("Ce nom d'utilisateur existe déjà.");
+                return;
+            }
+
+            const userData = {
+                username: username,
+                role: role
+            };
+
+            if (id) { // Modification
+                const index = db.users.findIndex(u => u.id === parseInt(id));
+                if (index !== -1) {
+                    // Ne met à jour le mot de passe que s'il est fourni
+                    if (password) {
+                        userData.password = password;
+                    }
+                    db.users[index] = { ...db.users[index], ...userData };
+                }
+            } else { // Ajout
+                 if (!password) {
+                     alert("Le mot de passe est requis pour un nouvel utilisateur.");
+                     return;
+                 }
+                userData.id = getNextId(db.users);
+                userData.password = password; // Assigner le mot de passe pour le nouvel utilisateur
+                db.users.push(userData);
+            }
+            saveDb();
+            renderUserTable();
+            closeModal('user-modal');
+        });
+
+        function editUser(id) {
+             if (!currentUser || currentUser.role !== 'admin') return;
+            const user = findUserById(id);
+             // Empêcher la modification de soi-même via cette interface pour simplifier
+             if (user && user.id === currentUser.id) {
+                 alert("Vous ne pouvez pas vous modifier via cette interface.");
+                 return;
+             }
+            if (user) {
+                openModal('user-modal', user);
+            }
+        }
+
+        function confirmDeleteUser(id) {
+             if (!currentUser || currentUser.role !== 'admin') return;
+            const user = findUserById(id);
+             // Empêcher la suppression de soi-même
+             if (user && user.id === currentUser.id) {
+                 alert("Vous ne pouvez pas vous supprimer vous-même.");
+                 return;
+             }
+            if (user) {
+                 openModal('delete-confirm-modal', {
+                     id: user.id,
+                     name: user.username,
+                     deleteFunction: () => deleteUser(id)
+                 });
+            }
+        }
+
+
+        function deleteUser(id) {
+            if (!currentUser || currentUser.role !== 'admin') return;
+             // Double vérification pour ne pas se supprimer soi-même
+             if (id === currentUser.id) {
+                 console.error("Tentative d'auto-suppression bloquée.");
+                 closeModal('delete-confirm-modal');
+                 return;
+             }
+            db.users = db.users.filter(u => u.id !== id);
+            saveDb();
+            renderUserTable();
+            closeModal('delete-confirm-modal');
+        }
+
+
+        // --- Tableau de Bord ---
+        function updateDashboard() {
+            const totalProducts = db.products.length;
+            const salesToday = db.sales.filter(s => s.date === new Date().toISOString().split('T')[0]).length;
+            const totalClients = db.clients.length;
+            const lowStockProducts = db.products.filter(p => p.stock < 5).length;
+
+            document.getElementById('dashboard-total-products').textContent = totalProducts;
+            document.getElementById('dashboard-sales-today').textContent = salesToday;
+            document.getElementById('dashboard-total-clients').textContent = totalClients;
+            document.getElementById('dashboard-low-stock').textContent = lowStockProducts;
+        }
+
+        // --- Rapports ---
+        function generateReports() {
+            // 1. Ventes par Catégorie
+            const salesByCategory = {};
+            db.sales.forEach(sale => {
+                const product = findProductById(sale.productId);
+                if (product) {
+                    const category = product.category;
+                    const saleValue = sale.quantity * sale.price;
+                    salesByCategory[category] = (salesByCategory[category] || 0) + saleValue;
+                }
+            });
+            const categoryList = document.getElementById('report-sales-by-category');
+            categoryList.innerHTML = '';
+            for (const category in salesByCategory) {
+                const li = document.createElement('li');
+                li.className = "text-sm text-gray-600 mb-1";
+                li.textContent = `${category}: ${salesByCategory[category].toFixed(2)} €`;
+                categoryList.appendChild(li);
+            }
+             if (Object.keys(salesByCategory).length === 0) categoryList.innerHTML = '<li class="text-sm text-gray-500">Aucune vente enregistrée.</li>';
+
+
+            // 2. Produits les Plus Vendus (par quantité)
+            const productSalesCount = {};
+            db.sales.forEach(sale => {
+                productSalesCount[sale.productId] = (productSalesCount[sale.productId] || 0) + sale.quantity;
+            });
+            // Trier les produits par quantité vendue (décroissant)
+            const sortedProducts = Object.entries(productSalesCount)
+                .map(([productId, quantity]) => ({ productId: parseInt(productId), quantity }))
+                .sort((a, b) => b.quantity - a.quantity)
+                .slice(0, 5); // Top 5
+
+            const topProductsList = document.getElementById('report-top-products');
+            topProductsList.innerHTML = '';
+            sortedProducts.forEach(item => {
+                const product = findProductById(item.productId);
+                if (product) {
+                    const li = document.createElement('li');
+                     li.className = "text-sm text-gray-600 mb-1";
+                    li.textContent = `${product.name}: ${item.quantity} unités vendues`;
+                    topProductsList.appendChild(li);
+                }
+            });
+             if (sortedProducts.length === 0) topProductsList.innerHTML = '<li class="text-sm text-gray-500">Aucune vente enregistrée.</li>';
+
+            // 3. État du Stock (Produits avec stock <= 10)
+            const stockStatusList = document.getElementById('report-stock-status');
+            stockStatusList.innerHTML = '';
+            const lowStockItems = db.products.filter(p => p.stock <= 10).sort((a, b) => a.stock - b.stock); // Trier par stock le plus bas
+
+            lowStockItems.forEach(product => {
+                 const li = document.createElement('li');
+                 li.className = `text-sm mb-1 ${product.stock < 5 ? 'text-red-600 font-semibold' : 'text-yellow-700'}`;
+                 li.textContent = `${product.name} (${product.category}): ${product.stock} en stock`;
+                 stockStatusList.appendChild(li);
+            });
+             if (lowStockItems.length === 0) stockStatusList.innerHTML = '<li class="text-sm text-gray-500">Aucun produit en stock faible ou critique.</li>';
+
+        }
+
+        // --- Initialisation ---
+        function renderAllTables() {
+             renderProductTable();
+             renderSalesTable();
+             renderClientTable();
+             renderUserTable(); // S'assure que la table user est rendue si l'admin est connecté
+        }
+
+         // Confirmation avant suppression (bouton dans la modale)
+         document.getElementById('confirm-delete-button').addEventListener('click', () => {
+             if (deleteConfirmCallback) {
+                 deleteConfirmCallback(); // Appeler la fonction de suppression stockée
+             }
+         });
+
+
+        // Initialisation au chargement de la page (vérifier si déjà connecté via currentUser simulé ou localStorage)
+        // Pour cette démo, on commence toujours par la page de connexion.
+        // Si on voulait garder l'utilisateur connecté entre les rechargements, il faudrait
+        // sauvegarder `currentUser` dans localStorage et le vérifier ici.
+
+    </script>
+
+</body>
+</html>
