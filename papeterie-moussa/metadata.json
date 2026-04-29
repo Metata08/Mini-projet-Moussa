@@ -1,0 +1,6 @@
+{
+  "name": "Papeterie Moussa",
+  "description": "An application to manage products, sales, clients, and reports for a stationery shop. It includes features for stock management, sales processing, client relationship management, and user authentication with role-based access.",
+  "requestFramePermissions": [],
+  "prompt": ""
+}
